@@ -1,0 +1,32 @@
+name: Links
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+  security-events: write
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The merge commit and its parents, so the Action can find the base commit.
+          fetch-depth: 2
+      - id: necro
+        uses: lucifer-135/link-necromancer/packages/action@v1
+        with:
+          mode: pr
+          fail-on: ghost
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: necromancer.sarif
+      - name: Report
+        if: always()
+        env:
+          FINDINGS: ${{ steps.necro.outputs.findings }}
+          FAILED: ${{ steps.necro.outputs.failed }}
+        run: echo "Link problems found: $FINDINGS (threshold met: $FAILED)"
