@@ -29,4 +29,5 @@ jobs:
         env:
           FINDINGS: ${{ steps.necro.outputs.findings }}
           FAILED: ${{ steps.necro.outputs.failed }}
-        run: echo "Link problems found: $FINDINGS (threshold met: $FAILED)"
+        run: |
+          echo "Link problems found: $FINDINGS (threshold met: $FAILED)"
